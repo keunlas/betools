@@ -12,6 +12,7 @@
  * @brief 本头文件包含 Base62 编码相关工具，
  * 这个文件是 header-only 且 self-contained 的，
  * 可以随便复制到任何路径下直接进行使用。
+ * @note 兼容 C++11 及以上标准。
  * @date 2026-10-02
  *
  * @copyright Copyright (c) 2026

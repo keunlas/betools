@@ -12,6 +12,7 @@
  * @brief 本头文件包含单例模式模板实现，
  * 这个文件是 header-only 且 self-contained 的，
  * 可以随便复制到任何路径下直接进行使用。
+ * @note 兼容 C++11 及以上标准。
  * @date 2026-06-11
  *
  * @copyright Copyright (c) 2026
