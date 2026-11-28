@@ -36,13 +36,9 @@ add_ctest_executable(test_base64 test_base64.cpp)
 
 add_ctest_executable(test_lock_based_queue test_lock_based_queue.cpp)
 
-add_ctest_executable(test_threadpool test_threadpool.cpp)
-target_compile_features(test_threadpool PRIVATE cxx_std_20)
-
 add_ctest_executable(test_config test_config.cpp)
 
 add_ctest_executable(test_singleton test_singleton.cpp)
-
 
 
 

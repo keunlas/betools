@@ -2,7 +2,7 @@
 
 ## 项目概述
 
-Betools 是一系列纯头文件库（Header-Only）集合形式的 C++ 小工具。每个工具都是 self-contained 的单头文件（`threadpool.hpp` 依赖 `lock_based_queue.hpp`），可独立使用，也可通过汇总头文件 `betools.hpp` 一次性引入所有工具。项目使用 CMake 构建系统，当前版本为 `2.0.0`（定义在顶层 `CMakeLists.txt` 的 `project()` 中）。
+Betools 是一系列纯头文件库（Header-Only）集合形式的 C++ 小工具。每个工具都是 self-contained 的单头文件，可独立使用，也可通过汇总头文件 `betools.hpp` 一次性引入所有工具。项目使用 CMake 构建系统，当前版本为 `2.0.0`（定义在顶层 `CMakeLists.txt` 的 `project()` 中）。
 
 ## 目录与文件说明
 
@@ -51,15 +51,12 @@ cmake -B build -Dbetools_BUILD_TEST=OFF -Dbetools_BUILD_EXAMPLE=OFF
 
 ### 语言标准
 
-项目**没有**在 CMake 中强制指定 `CMAKE_CXX_STANDARD`，测试与示例使用编译器的默认标准。各头文件的最低语言标准为：
+项目**没有**在 CMake 中强制指定 `CMAKE_CXX_STANDARD`，测试与示例使用编译器的默认标准。各头文件的最低语言标准为 C++11，测试代码当前需要 C++17。
 
-- `base62.hpp`、`base64.hpp`、`config.hpp`、`singleton.hpp`、`lock_based_queue.hpp`：C++11；
-- `threadpool.hpp`：C++20（lambda 初始化捕获中的参数包展开）。
-
-为保证所有头文件与测试都能编译，建议显式指定：
+为确保测试能够编译，建议显式指定：
 
 ```bash
-cmake -B build -DCMAKE_CXX_STANDARD=20
+cmake -B build -DCMAKE_CXX_STANDARD=17
 ```
 
 ### 接口目标
@@ -76,14 +73,13 @@ add_library(betools::betools ALIAS betools_interface)
 
 ## 测试
 
-测试位于 `test/` 目录，使用 CTest 管理，当前共 6 个测试目标：
+测试位于 `test/` 目录，使用 CTest 管理，当前共 5 个测试目标：
 
 | 测试目标 | 源文件 |
 |----------|--------|
 | `test_base62` | `test/test_base62.cpp` |
 | `test_base64` | `test/test_base64.cpp` |
 | `test_lock_based_queue` | `test/test_lock_based_queue.cpp` |
-| `test_threadpool` | `test/test_threadpool.cpp` |
 | `test_config` | `test/test_config.cpp` |
 | `test_singleton` | `test/test_singleton.cpp` |
 

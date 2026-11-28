@@ -11,7 +11,6 @@ Betools 是一系列纯头文件库（Header-Only）集合形式的 C++ 小工�
 | **Config** | `betools/config.hpp` | C++11 | 轻量级配置文件解析器，支持泛型类型转换、多元素取值、行内注释和大小写不敏感的布尔值 | [docs/config.md](docs/config.md) |
 | **LockBasedQueue** | `betools/lock_based_queue.hpp` | C++11 | 线程安全的有界阻塞队列，支持单元素/批量入队、原地构造和超时等待 | [docs/lock_based_queue.md](docs/lock_based_queue.md) |
 | **Singleton** | `betools/singleton.hpp` | C++11 | 单例持有者模板，通过 Tag 区分同类型多实例，支持任意构造参数完美转发 | [docs/singleton.md](docs/singleton.md) |
-| **ThreadPool** | `betools/threadpool.hpp` | C++20 | 固定大小的线程池，支持任务提交（含返回值）、可配置退出策略 | [docs/threadpool.md](docs/threadpool.md) |
 
 ## 安装
 
@@ -52,10 +51,8 @@ target_link_libraries(my_app PRIVATE betools::betools)
 ## 依赖要求
 
 - 无第三方库依赖
-- 各工具均为 header-only，按需引入时的最低语言标准各不相同：
-  - `base62.hpp`、`base64.hpp`、`config.hpp`、`singleton.hpp`、`lock_based_queue.hpp`：C++11 及以上
-  - `threadpool.hpp`：C++20 及以上（依赖 `betools/lock_based_queue.hpp`，复制时应当一并复制）
-- 构建测试与示例需要 CMake ≥ 3.21 与支持 C++20 的编译器（项目未强制指定语言标准，建议通过 `-DCMAKE_CXX_STANDARD=20` 显式指定）
+- 各工具均为 header-only，最低要求 C++11 及以上
+- 构建测试与示例需要 CMake ≥ 3.21（项目未强制指定语言标准，建议通过 `-DCMAKE_CXX_STANDARD=17` 显式指定）
 
 ### 可选依赖
 
