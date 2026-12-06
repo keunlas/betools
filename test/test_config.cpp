@@ -305,14 +305,14 @@ int main() {
   }
 
   // =========================================================================
-  // 28. GetAs<bool> 对非法布尔字面量抛出 std::runtime_error
+  // 28. GetAs<bool> 对非法布尔字面量抛出 std::invalid_argument
   // =========================================================================
   {
     betools::Config cfg("bad=maybe", false);
     bool caught = false;
     try {
       cfg.GetAs<bool>("bad");
-    } catch (const std::runtime_error&) {
+    } catch (const std::invalid_argument&) {
       caught = true;
     }
     assert(caught);
@@ -406,6 +406,20 @@ int main() {
   {
     betools::Config cfg("val=-32768", false);
     assert(cfg.GetAs<short>("val") == -32768);
+  }
+
+  // =========================================================================
+  // 36. GetAs<char> 对空值流提取失败时抛出 std::invalid_argument
+  // =========================================================================
+  {
+    betools::Config cfg("c=", false);
+    bool caught = false;
+    try {
+      cfg.GetAs<char>("c");
+    } catch (const std::invalid_argument&) {
+      caught = true;
+    }
+    assert(caught);
   }
 
   return EXIT_SUCCESS;

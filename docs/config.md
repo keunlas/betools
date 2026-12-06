@@ -134,7 +134,7 @@ T GetAs(const std::string& key) const;
 |------|------|
 | `1`, `true`, `yes`, `on`, `y`, `enable`, `enabled` | `0`, `false`, `no`, `off`, `n`, `disable`, `disabled`, `ignore`, `notfound` |
 
-若 value 不是合法的布尔字面量，会抛出 `std::runtime_error`。
+若 value 不是合法的布尔字面量，会抛出 `std::invalid_argument`。
 
 ### 自定义类型与编译期检查
 
@@ -164,8 +164,8 @@ auto name = cfg.GetAs<std::string>("name");
 | `std::runtime_error` | key 不存在 |
 | `std::invalid_argument` | value 无法转换为数值类型（如 `stoi`/`stod` 失败） |
 | `std::out_of_range` | value 超出 `std::stoi` 等标准转换函数可表示的范围（如超出 `int` / `long long` 的取值区间） |
-| `std::runtime_error` | 布尔类型转换时 value 不是合法布尔字面量 |
-| `std::runtime_error` | 回退流转换失败 |
+| `std::invalid_argument` | 布尔类型转换时 value 不是合法布尔字面量 |
+| `std::invalid_argument` | 回退流转换失败（char / unsigned char / 自定义类型） |
 
 ## 完整示例
 

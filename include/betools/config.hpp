@@ -129,6 +129,9 @@ class Config {
    *
    * @throws std::runtime_error 当 key 不存在时抛出
    * @throws std::invalid_argument 当 value 无法转换为目标类型时抛出
+   *   （数值解析失败、bool 非法字面量、char / unsigned char / 自定义类型
+   *   的流提取失败均属此类）
+   * @throws std::out_of_range 当数值超出标准转换函数可表示的范围时抛出
    *
    * @note bool 类型的合法真值（大小写不敏感）：
    * `1`, `true`, `yes`, `on`, `y`, `enable`, `enabled`
@@ -336,8 +339,8 @@ class Config {
         lower_val == "disabled" || lower_val == "ignore" ||
         lower_val == "notfound")
       return false;
-    throw std::runtime_error("Config::GetAs - invalid bool for key '" + key +
-                             "' = " + val);
+    throw std::invalid_argument("Config::GetAs - invalid bool for key '" +
+                                key + "' = " + val);
   }
 
   template <typename T>
@@ -351,8 +354,8 @@ class Config {
     std::istringstream iss(val);
     T result{};
     if (!(iss >> result)) {
-      throw std::runtime_error("Config::GetAs - failed to convert key '" + key +
-                               "' = " + val);
+      throw std::invalid_argument("Config::GetAs - failed to convert key '" +
+                                  key + "' = " + val);
     }
     return result;
   }
