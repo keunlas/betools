@@ -54,6 +54,8 @@ class Singleton {
    * @note 1. 若 T 的构造函数抛出异常，下一次调用将重新尝试构造。
    * @note 2. 首次调用时以 `args...` 构造类型 T 的全局唯一实例，
    * 后续调用同类型 `args...` 时直接返回已构造的实例。
+   * 例如 Instance("hello1") 与 Instance("hello2")
+   * 将会返回相同的全局唯一实例。
    * @note 3. 不同类型的 `args...` 会构造新的全局唯一实例,
    * 例如 Instance(std::string("hello")) 与 Instance("hello")
    * 将会返回不同的全局唯一实例。
@@ -66,14 +68,19 @@ class Singleton {
 
   /// @brief 禁止构造
   Singleton() = delete;
+
   /// @brief 禁止析构
   ~Singleton() = delete;
+
   /// @brief 禁止拷贝构造
   Singleton(const Singleton&) = delete;
+
   /// @brief 禁止拷贝赋值
   Singleton& operator=(const Singleton&) = delete;
+
   /// @brief 禁止移动构造
   Singleton(Singleton&&) = delete;
+
   /// @brief 禁止移动赋值
   Singleton& operator=(Singleton&&) = delete;
 };
