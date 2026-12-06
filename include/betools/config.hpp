@@ -66,17 +66,16 @@ class Config {
    * @throws std::runtime_error 当 `is_from_file == true` 且文件无法打开时抛出
    */
   Config(const std::string& cfg, bool is_from_file = PARSE_FROM_FILE) {
-    std::unique_ptr<std::istream> in;
     if (is_from_file) {
-      std::unique_ptr<std::ifstream> fs(new std::ifstream(cfg));
-      if (!fs->is_open()) {
+      std::ifstream ifs(cfg);
+      if (!ifs.is_open()) {
         throw std::runtime_error("Config::Config - file not found: " + cfg);
       }
-      in = std::move(fs);
+      parse_stream(ifs);
     } else {
-      in.reset(new std::istringstream(cfg));
+      std::istringstream iss(cfg);
+      parse_stream(iss);
     }
-    parse_stream(*in);
   }
 
   /**
@@ -339,8 +338,8 @@ class Config {
         lower_val == "disabled" || lower_val == "ignore" ||
         lower_val == "notfound")
       return false;
-    throw std::invalid_argument("Config::GetAs - invalid bool for key '" +
-                                key + "' = " + val);
+    throw std::invalid_argument("Config::GetAs - invalid bool for key '" + key +
+                                "' = " + val);
   }
 
   template <typename T>
