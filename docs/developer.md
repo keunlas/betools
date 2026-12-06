@@ -33,8 +33,12 @@ cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=17 \
 cmake --build build -j
 
 # 运行测试
-ctest --test-dir build/test --output-on-failure
+ctest --test-dir build/test -C Debug --output-on-failure
 ```
+
+> Windows + Visual Studio 等**多配置生成器**必须用 `-C <config>` 指定配置，否则 CTest 找不到可执行文件（报
+> `Test not available without configuration`）。请按实际构建的配置替换 `Debug`。
+> 单配置生成器（如 Makefiles、Ninja）无需 `-C`。
 
 ### 构建选项
 
