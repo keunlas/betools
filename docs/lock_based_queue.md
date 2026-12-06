@@ -28,7 +28,7 @@ LockBasedQueue(size_t capacity);
 
 构造一个最大容量为 `capacity` 的阻塞队列。
 
-- **参数** : `capacity` — 队列最大容量，必须大于 0。
+- **参数** : `capacity` — 队列最大容量。调用方应传入大于 0 的值；构造函数本身不会校验该条件。
 
 ### QueueEmpty
 
@@ -105,6 +105,9 @@ bool TryEnqueueFor(const std::chrono::duration<Rep, Period>& timeout,
 ### 使用示例
 
 ```cpp
+#include <chrono>
+#include <string>
+
 #include "betools/lock_based_queue.hpp"
 
 betools::LockBasedQueue<std::string> q(5);
@@ -118,8 +121,7 @@ q.Enqueue(std::string("world"));      // 右值移动
 if (q.TryEnqueue("test")) { /* ... */ }
 
 // 限时等待
-using namespace std::chrono_literals;
-if (q.TryEnqueueFor(100ms, "timeout")) { /* ... */ }
+if (q.TryEnqueueFor(std::chrono::milliseconds(100), "timeout")) { /* ... */ }
 ```
 
 ---
@@ -167,6 +169,8 @@ bool TryEmplaceFor(const std::chrono::duration<Rep, Period>& timeout,
 ### 使用示例
 
 ```cpp
+#include <utility>
+
 betools::LockBasedQueue<std::pair<int, std::string>> q(3);
 
 q.Emplace(1, "one");
@@ -180,13 +184,15 @@ q.Emplace(2, "two");
 
 ## 批量入队
 
-批量入队接口一次性将整个范围追加到内部的 `std::deque` 容器中，并遵循 **全有或全无（all-or-nothing）** 原则——要么所有元素全部入队，要么都不入队。只要范围可求长度（如 `std::vector`、`std::array`、`std::span` 等），即可使用。
+批量入队接口一次性将整个范围追加到内部的 `std::deque` 容器中，并在容量判断上遵循 **全有或全无（all-or-nothing）** 原则：空间不足时一个元素也不放入。元素会逐个复制入队，即使传入右值 range 也不会自动移动其中的元素。
 
 - 在 C++20 及以上标准下，范围类型需满足 `std::ranges::sized_range`，且元素类型可转换为 `T`；
-- 在更早的标准下，接口退化为普通模板，通过 `std::begin` / `std::end` / `std::distance` 求长度；
+- 在更早的标准下，接口退化为普通模板，通过 `std::begin` / `std::end` / `std::distance` 求长度，因此范围需要可重复遍历；
 - 内部追加优先使用 C++23 的 `std::deque::append_range`，不可用时回退到 `std::ranges::copy`（C++20）或 `std::copy` + `std::back_inserter`（C++11）。
 
 空范围的处理：`EnqueueRange` 直接返回；`TryEnqueueRange` / `TryEnqueueRangeFor` 直接返回 `true`。
+
+由于元素会被复制，`T` 需要可从范围元素复制构造；move-only 类型无法通过批量接口入队。
 
 ### EnqueueRange
 
@@ -231,6 +237,9 @@ bool TryEnqueueRangeFor(const std::chrono::duration<Rep, Period>& timeout,
 ### 使用示例
 
 ```cpp
+#include <array>
+#include <vector>
+
 betools::LockBasedQueue<int> q(10);
 
 // vector 批量入队
@@ -293,6 +302,8 @@ bool TryDequeueFor(const std::chrono::duration<Rep, Period>& timeout,
 ### 使用示例
 
 ```cpp
+#include <chrono>
+
 betools::LockBasedQueue<int> q(5);
 q.Enqueue(42);
 
@@ -300,8 +311,7 @@ int val;
 q.Dequeue(val);                       // 阻塞等待
 if (q.TryDequeue(val)) { /* ... */ }  // 非阻塞尝试
 
-using namespace std::chrono_literals;
-if (q.TryDequeueFor(100ms, val)) {    // 限时等待
+if (q.TryDequeueFor(std::chrono::milliseconds(100), val)) {  // 限时等待
   // val 拿到结果
 }
 ```
@@ -344,8 +354,8 @@ int main() {
 
 ## 注意事项
 
-- **容量必须大于 0** : 容量为 0 时队列始终处于“已满”状态，阻塞入队会永久等待，尝试入队总是失败。
+- **容量应为正数** : 构造函数不会检查 `capacity`；传入 0 时队列始终处于“已满”状态，阻塞入队会永久等待，任何非空的尝试入队都会失败。
 - **阻塞接口可能永久等待** : `Enqueue` / `Emplace` / `EnqueueRange` 在队列满时等待，`Dequeue` 在队列空时等待；若没有对应的生产/消费行为，调用会一直阻塞，超时场景请使用 `Try*For` 系列接口。
-- **`T` 的移动语义** : 出队通过移动赋值写入传出参数，批量入队通过 `std::back_inserter` 拷贝或移动元素，因此 `T` 需要满足相应的构造/赋值要求。
-- **批量接口的原子性** : 入队要么全部成功，要么一个都不入队，不存在“部分入队”的中间状态。
+- **`T` 的构造与赋值要求** : 出队通过移动赋值写入传出参数；批量入队会复制范围元素。因此 `T` 需要支持移动赋值，且元素类型需要可复制构造为 `T`。
+- **批量接口的原子性** : 容量不足时不会放入任何元素；若元素复制或容器扩容抛出异常，已追加的部分不保证自动回滚。
 - **查询接口加锁** : `QueueEmpty()` / `QueueFull()` / `QueueSize()` 内部都会加锁，返回的是查询瞬间的快照，多线程场景下不能作为后续操作的依据。

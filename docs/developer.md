@@ -26,7 +26,8 @@ Betools 是一系列纯头文件库（Header-Only）集合形式的 C++ 小工�
 
 ```bash
 # 配置（生成 Debug 构建）
-cmake -B build -DCMAKE_BUILD_TYPE=Debug -Dbetools_BUILD_TEST=ON
+cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_STANDARD=17 \
+  -Dbetools_BUILD_TEST=ON
 
 # 编译
 cmake --build build -j
@@ -93,15 +94,15 @@ add_library(betools::betools ALIAS betools_interface)
 
 ```cmake
 add_ctest_executable(test_xxx test_xxx.cpp)
-target_link_libraries(test_xxx PRIVATE betools::betools)
 ```
 
-测试代码使用 `assert` 进行断言，`NDEBUG` 未定义时（如 Debug 构建）才会生效，因此建议在 Debug 或未开启优化去除断言的配置下运行测试。
+除 `test_config` 使用自定义的 `EXPECT_TRUE` 外，其余测试使用 `assert`，
+仅在 `NDEBUG` 未定义时生效，因此建议在 Debug 构建下运行测试。
 
 ## 文档
 
 - 各工具的 Markdown 文档位于 `docs/`，并在 `README.md` 的工具列表中链接。
-- `Doxyfile` 的 `INPUT` 为 `./src ./include ./docs ./README.md`（`src/` 目录当前不存在，Doxygen 会忽略），因此 `docs/*.md` 与 `README.md` 都会作为页面纳入生成的文档。
+- `Doxyfile` 的 `INPUT` 为 `./include ./docs ./README.md`，因此头文件、`docs/*.md` 与 `README.md` 都会作为页面纳入生成的文档。
 - 本地生成：
 
 ```bash

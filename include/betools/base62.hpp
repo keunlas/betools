@@ -177,7 +177,7 @@ std::string encode(const std::string& binary_data) {
  * @brief 将 Base62 编码字符串解码为原始二进制数据。
  *
  * @tparam Alphabets 编码字符集类型，默认为 alphabet::base62。
- * @param base_string 待解码的字符串。
+ * @param base62_string 待解码的字符串。
  * @return 解码后的二进制数据；若包含非法字符则返回空字符串。
  */
 template <typename Alphabets = alphabet::base62>

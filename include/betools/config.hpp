@@ -46,7 +46,7 @@ namespace betools {
  * - 相同的 key 出现多次时，以最后一个 value 为准
  * - 支持通过 `GetAs<T>()` 将 value 转换为任意类型
  * - 支持通过分隔符分割 value 为多个项，默认分隔符为 `|`
- * - value 分隔出的多个元素，每个元素的开头和结尾不能是空白字符
+ * - GetValues() 会把 value 分隔出的每个元素去除首尾空白字符
  *
  */
 class Config {

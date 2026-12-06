@@ -198,7 +198,10 @@ inline bool split_padding(const std::string& base_string,
  * @attention 请避免直接使用 details 命名空间下的接口或代码，
  * 它们随时可能进行大幅更改
  *
+ * @param binary_data 待编码的二进制数据。
+ * @param alphabet 正向字符映射表。
  * @param fill 字符集定义的填充表示列表，编码时使用其中的规范填充串。
+ * @return 编码后的字符串。
  */
 inline std::string encode(const std::string& binary_data,
                           const std::array<char, 64>& alphabet,
@@ -248,8 +251,11 @@ inline std::string encode(const std::string& binary_data,
  * @attention 请避免直接使用 details 命名空间下的接口或代码，
  * 它们随时可能进行大幅更改
  *
+ * @param base_string 待解码的 Base64 字符串。
+ * @param rdata 反向字符映射表。
  * @param fill 字符集定义的填充表示列表，
  * 其中任意一种表示都会被识别为填充。
+ * @return 解码后的二进制数据；输入不合法时返回空字符串。
  */
 inline std::string decode(const std::string& base_string,
                           const std::array<int8_t, 256>& rdata,
@@ -308,7 +314,9 @@ inline std::string decode(const std::string& base_string,
  * 实现为幂等操作：先去除输入中已有的填充表示（等价于 trim），
  * 再按数据部分的长度补全，因此 pad(x) == pad(trim(x))。
  *
+ * @param base_string Base64 编码字符串，可以带填充，也可以不带填充。
  * @param fill 字符集定义的填充表示列表，补全时使用其中的规范填充串。
+ * @return 补齐完整分组后的 Base64 编码字符串。
  */
 inline std::string pad(const std::string& base_string,
                        const std::vector<std::string>& fill) {
@@ -327,7 +335,9 @@ inline std::string pad(const std::string& base_string,
 /**
  * @brief base64::trim 的具体实现
  *
+ * @param base_string 待修剪的 Base64 编码字符串。
  * @param fill 字符集定义的填充表示列表，任意一种表示都会被去除。
+ * @return 去除填充表示后的 Base64 编码字符串。
  */
 inline std::string trim(const std::string& base_string,
                         const std::vector<std::string>& fill) {
@@ -380,7 +390,8 @@ std::string decode(const std::string& base_string) {
  *
  * @tparam Alphabets 编码字符集类型，默认为 alphabet::base64。
  * @param base_string Base64 编码字符串，可以带填充，也可以不带填充。
- * @return 补全到 4 的倍数后的 Base64 编码字符串。
+ * @return 补齐完整分组后的 Base64 编码字符串。对于使用单字符填充的字符集，
+ * 其字符串长度是 4 的倍数；多字符填充表示不保证字符串长度是 4 的倍数。
  */
 template <typename Alphabets = alphabet::base64>
 std::string pad(const std::string& base_string) {
@@ -392,7 +403,7 @@ std::string pad(const std::string& base_string) {
  *
  * @tparam Alphabets 编码字符集类型，默认为 alphabet::base64。
  * @param base_string 完整的 Base64 编码字符串。
- * @returns 修剪过的 Base64 编码字符串。
+ * @return 修剪过的 Base64 编码字符串。
  *
  * @note 在一些 url-safe 或者 filename-safe 的 Base64 标准中，
  * 会要求去掉末尾的填充字符。

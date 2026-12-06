@@ -36,8 +36,8 @@ namespace betools {
  * struct YourToolTag {};  // for your Tool's singleton
  *
  * // my_tool 和 your_tool 是两个完全不同的类型 Tool 的全局唯一实例
- * auto my_tool = Singleton<Tool, MyTool>::Instance();
- * auto your_tool = Singleton<Tool, YourToolTag>::Instance();
+ * auto& my_tool = Singleton<Tool, MyToolTag>::Instance();
+ * auto& your_tool = Singleton<Tool, YourToolTag>::Instance();
  * ```
  *
  */

@@ -4,9 +4,11 @@ PROJECT_BRIEF = "一系列纯头文件库集合形式的小工具。"
 
 # ==================== 源代码输入 ====================
 # 源代码目录（设置多个用空格分隔）
-INPUT                   = ./src ./include ./docs ./README.md
+INPUT                   = ./include ./docs ./README.md
 # 递归搜索子目录
 RECURSIVE               = YES
+# 排除 Doxygen 自己的输出目录，避免重复扫描
+EXCLUDE_PATTERNS        = */docs/html/*
 # 需要扫描的文件后缀（根据语言调整）
 FILE_PATTERNS           = *.cpp *c *.cc *.cxx *.h *.hpp *.hxx *.md
 # 排除某些符号，例如 namespace::class, namespace::*Test, *::details
@@ -25,8 +27,6 @@ GENERATE_HTML           = YES
 GENERATE_LATEX          = NO
 # HTML 输出子目录（相对 OUTPUT_DIRECTORY）
 HTML_OUTPUT             = html
-# HTML 输出时间戳（在页脚显示生成时间）
-HTML_TIMESTAMP          = YES
 # For Doxygen-Awesome
 HTML_COLORSTYLE         = LIGHT
 HTML_HEADER             = deps/doxygen-awesome/header.html

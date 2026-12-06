@@ -19,14 +19,17 @@
  *
  */
 
-#include <atomic>
+#include <algorithm>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <deque>
+#include <iterator>
 #include <mutex>
+#include <utility>
 
 #if __cplusplus >= 202002L
+#include <concepts>
 #include <ranges>
 #endif
 
@@ -38,7 +41,7 @@ class LockBasedQueue {
   /**
    * @brief 构造一个 LockBasedQueue 对象并设置其容量
    *
-   * @param capacity 该队列的容量
+   * @param capacity 该队列的容量，应为大于 0 的值（构造函数不会校验）
    */
   LockBasedQueue(size_t capacity) : capacity_(capacity) {}
 
@@ -179,8 +182,12 @@ class LockBasedQueue {
   /**
    * @brief 阻塞批量入队，队列空间不足则一直等待，要么全部入队要么全不入队
    *
-   * @tparam R 范围类型（须满足 std::ranges::sized_range）
+   * @tparam R 范围类型；C++20 及以上须满足 std::ranges::sized_range
    * @param range 待入队的范围
+   *
+   * @note 元素会逐个复制入队，即使 range 为右值也不会自动移动元素。
+   * @note 容量检查是全有或全无的；若复制或分配抛出异常，
+   * 已追加的部分不保证自动回滚。
    */
 #if __cplusplus >= 202002L
   template <std::ranges::sized_range R>
@@ -209,10 +216,12 @@ class LockBasedQueue {
   /**
    * @brief 尝试批量入队（非阻塞），空间不足立即返回 false
    *
-   * @tparam R 范围类型（须满足 std::ranges::sized_range）
+   * @tparam R 范围类型；C++20 及以上须满足 std::ranges::sized_range
    * @param range 待入队的范围
    * @return true 全部入队成功
    * @return false 空间不足，一个都不入队
+   *
+   * @note 元素会逐个复制入队，即使 range 为右值也不会自动移动元素。
    */
 #if __cplusplus >= 202002L
   template <std::ranges::sized_range R>
@@ -243,11 +252,13 @@ class LockBasedQueue {
    *
    * @tparam Rep std::chrono::duration 的数值类型
    * @tparam Period std::chrono::duration 的单位
-   * @tparam R 范围类型（须满足 std::ranges::sized_range）
+   * @tparam R 范围类型；C++20 及以上须满足 std::ranges::sized_range
    * @param timeout 最长等待时间
    * @param range 待入队的范围
    * @return true 全部入队成功
    * @return false 超时，一个都不入队
+   *
+   * @note 元素会逐个复制入队，即使 range 为右值也不会自动移动元素。
    */
 #if __cplusplus >= 202002L
   template <typename Rep, typename Period, std::ranges::sized_range R>

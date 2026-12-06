@@ -1,6 +1,6 @@
 # Singleton 单例持有者
 
-`betools/singleton.hpp` 是 betools 项目中提供 **单例模式模板** 的纯头文件。该文件是 header-only 且 self-contained 的，不依赖任何第三方库，可直接复制到任意项目中使用。
+`betools/singleton.hpp` 是 betools 项目中提供 **单例模式模板** 的纯头文件。该文件是 header-only 且 self-contained 的，兼容 C++11 及以上标准，不依赖任何第三方库，可直接复制到任意项目中使用。
 
 ## 概述
 
@@ -48,6 +48,7 @@ static T& Instance(Args&&... args);
 ### 带参构造的类型
 
 ```cpp
+#include "betools/config.hpp"
 #include "betools/singleton.hpp"
 
 // 首次调用，传入配置文件路径
@@ -91,7 +92,7 @@ auto& a = betools::Singleton<MyTool>::Instance(std::string("first"));
 auto& b = betools::Singleton<MyTool>::Instance(std::string("second"));
 // &a == &b  →  true，a.name_ == "first"
 
-// 不同实例：实参类型不同（const char* 与 std::string）
+// 不同实例：字符串字面量与 std::string 属于不同的实参类型
 auto& c = betools::Singleton<MyTool>::Instance("third");
 // &c != &a  →  true，这是另一个单例
 ```
@@ -138,4 +139,4 @@ auto& defCfg =
 | 日志器等工具类 | `Singleton<MyLogger>::Instance()` |
 | 需要手动控制销毁顺序 | 考虑基于 `std::unique_ptr` + `Init/Destroy` 的变体方案 |
 
-> **注意** : 对于同一个 `Singleton<T, Tag>` 组合，必须始终使用相同的参数类型调用 `Instance()`（例如始终传 `std::string` 或始终传 `const char*`），否则会产生多个独立实例而非真正的单例。该错误编译时不会报错，极难排查。
+> **注意** : 对于同一个 `Singleton<T, Tag>` 组合，必须始终使用相同的参数类型调用 `Instance()`。建议先把参数统一转换为 `std::string` 等稳定类型；字符串字面量按数组引用推导，即使都是字面量，长度不同也会形成不同实例。该错误编译时不会报错，极难排查。

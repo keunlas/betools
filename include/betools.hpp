@@ -13,8 +13,13 @@
  *
  */
 
+#ifndef KEUNLAS_BETOOLS_HPP_
+#define KEUNLAS_BETOOLS_HPP_
+
 #include "betools/base62.hpp"
 #include "betools/base64.hpp"
 #include "betools/config.hpp"
 #include "betools/lock_based_queue.hpp"
 #include "betools/singleton.hpp"
+
+#endif  // !KEUNLAS_BETOOLS_HPP_
