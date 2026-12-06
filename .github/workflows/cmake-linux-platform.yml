@@ -22,7 +22,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Configure CMake
         # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
@@ -32,6 +32,34 @@ jobs:
       - name: Build
         # Build your program with the given configuration
         run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+
+      - name: Package build output
+        # The artifacts of upload-artifact do not keep file permissions,
+        # so archive the build directory to preserve the executable bit of the test binaries.
+        run: tar -czf build-${{env.BUILD_TYPE}}.tar.gz build
+
+      - name: Upload build output
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: build-${{env.BUILD_TYPE}}
+          path: build-${{env.BUILD_TYPE}}.tar.gz
+          retention-days: 1
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Download build output
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: build-${{env.BUILD_TYPE}}
+          path: ${{github.workspace}}
+
+      - name: Extract build output
+        working-directory: ${{github.workspace}}
+        run: tar -xzf build-${{env.BUILD_TYPE}}.tar.gz
 
       - name: Test
         working-directory: ${{github.workspace}}/build/test
