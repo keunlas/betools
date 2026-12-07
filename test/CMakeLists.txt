@@ -7,7 +7,7 @@ function(config_target_compile target_name)
     target_compile_options(${target_name} PRIVATE /utf-8)
     target_compile_options(${target_name} PRIVATE /W3)
     target_compile_options(${target_name} PRIVATE /WX)
-    target_compile_options(${target_name} PRIVATE /std:c++23)
+    target_compile_options(${target_name} PRIVATE /std:c++17)
   else() # GCC / Clang
     target_compile_options(${target_name} PRIVATE -Wall)
     target_compile_options(${target_name} PRIVATE -Werror)
