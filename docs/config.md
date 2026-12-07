@@ -136,14 +136,6 @@ T GetAs(const std::string& key) const;
 
 若 value 不是合法的布尔字面量，会抛出 `std::invalid_argument`。
 
-### 自定义类型与编译期检查
-
-对于未内置的类型，会使用流提取（`operator>>`）进行转换。在 C++20 及以上标准下，会在编译期检查 `T` 是否支持 `operator>>`，不支持的 `T` 会在编译时报错：
-
-```cpp
-// 编译失败: Config::GetAs - T must support stream extraction (operator>>)
-cfg.GetAs<MyCustomType>("key");
-```
 
 ### 示例
 
