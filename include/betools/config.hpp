@@ -149,7 +149,7 @@ class Config {
      * char 和 unsigned char 一般作为字符去读取，
      * 所以不提供专门分支，由 convert 的模板兜底（流提取）处理。
      */
-    return convert(static_cast<T*>(nullptr), key, it->second);
+    return convert(static_cast<T*>(nullptr), it->second);
   }
 
  private:
@@ -263,71 +263,56 @@ class Config {
    * 模板版本用于 char / unsigned char 及自定义类型（流提取）。
    * 参数 tag 仅用于重载分发，key 仅用于错误提示信息。
    */
-  static std::string convert(std::string* /*tag*/, const std::string& /*key*/,
-                             const std::string& val) {
+  static std::string convert(std::string*, const std::string& val) {
     return val;
   }
 
-  static short convert(short* /*tag*/, const std::string& /*key*/,
-                       const std::string& val) {
+  static short convert(short*, const std::string& val) {
     return static_cast<short>(std::stoi(val));
   }
 
-  static int convert(int* /*tag*/, const std::string& /*key*/,
-                     const std::string& val) {
-    return std::stoi(val);
+  static int convert(int*, const std::string& val) {
+    return static_cast<int>(std::stoi(val));
   }
 
-  static long convert(long* /*tag*/, const std::string& /*key*/,
-                      const std::string& val) {
-    return std::stol(val);
+  static long convert(long*, const std::string& val) {
+    return static_cast<long>(std::stol(val));
   }
 
-  static long long convert(long long* /*tag*/, const std::string& /*key*/,
-                           const std::string& val) {
-    return std::stoll(val);
+  static long long convert(long long*, const std::string& val) {
+    return static_cast<long long>(std::stoll(val));
   }
 
-  static unsigned short convert(unsigned short* /*tag*/,
-                                const std::string& /*key*/,
-                                const std::string& val) {
+  static unsigned short convert(unsigned short*, const std::string& val) {
     return static_cast<unsigned short>(std::stoul(val));
   }
 
-  static unsigned int convert(unsigned int* /*tag*/, const std::string& /*key*/,
-                              const std::string& val) {
+  static unsigned int convert(unsigned int*, const std::string& val) {
     return static_cast<unsigned int>(std::stoul(val));
   }
 
-  static unsigned long convert(unsigned long* /*tag*/,
-                               const std::string& /*key*/,
-                               const std::string& val) {
-    return std::stoul(val);
+  static unsigned long convert(unsigned long*, const std::string& val) {
+    return static_cast<unsigned long>(std::stoul(val));
   }
 
-  static unsigned long long convert(unsigned long long* /*tag*/,
-                                    const std::string& /*key*/,
+  static unsigned long long convert(unsigned long long*,
                                     const std::string& val) {
-    return std::stoull(val);
+    return static_cast<unsigned long long>(std::stoull(val));
   }
 
-  static float convert(float* /*tag*/, const std::string& /*key*/,
-                       const std::string& val) {
+  static float convert(float*, const std::string& val) {
     return std::stof(val);
   }
 
-  static double convert(double* /*tag*/, const std::string& /*key*/,
-                        const std::string& val) {
+  static double convert(double*, const std::string& val) {
     return std::stod(val);
   }
 
-  static long double convert(long double* /*tag*/, const std::string& /*key*/,
-                             const std::string& val) {
+  static long double convert(long double*, const std::string& val) {
     return std::stold(val);
   }
 
-  static bool convert(bool* /*tag*/, const std::string& key,
-                      const std::string& val) {
+  static bool convert(bool*, const std::string& val) {
     std::string lower_val = to_lower(val);
     if (lower_val == "1" || lower_val == "true" || lower_val == "yes" ||
         lower_val == "on" || lower_val == "y" || lower_val == "enable" ||
@@ -338,23 +323,17 @@ class Config {
         lower_val == "disabled" || lower_val == "ignore" ||
         lower_val == "notfound")
       return false;
-    throw std::invalid_argument("Config::GetAs - invalid bool for key '" + key +
-                                "' = " + val);
+    std::string e_what{"Config::GetAs - invalid bool value '" + val + "'"};
+    throw std::invalid_argument(e_what);
   }
 
   template <typename T>
-  static T convert(T* /*tag*/, const std::string& key, const std::string& val) {
-#if __cplusplus >= 202002L
-    // C++20 的约束可以轻松的检查某些操作是否能够进行
-    static_assert(
-        requires(std::istream& is, T& t) { is >> t; },
-        "Config::GetAs - T must support stream extraction (operator>>)");
-#endif
+  static T convert(T* /*tag*/, const std::string& val) {
     std::istringstream iss(val);
     T result{};
     if (!(iss >> result)) {
-      throw std::invalid_argument("Config::GetAs - failed to convert key '" +
-                                  key + "' = " + val);
+      std::string e_what{"Config::GetAs - failed to convert '" + val + "'"};
+      throw std::invalid_argument(e_what);
     }
     return result;
   }
